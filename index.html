@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vektoren - Aufgabenwerkstatt</title>
+  <style>
+    :root{
+      --blue:#1593c8;--blue-dark:#0b6f99;--blue-soft:#eaf7fc;
+      --orange:#f28c28;--green:#16a34a;--red:#dc2626;
+      --ink:#2f3742;--muted:#677483;--line:#d8e2ea;--paper:#fff;--bg:#eef3f6;
+      --hint:#fff8e7;--hint-line:#f5c46b;--ok:#ecfdf3;--bad:#fff1f2;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);line-height:1.48}
+    .page{max-width:1060px;margin:0 auto;padding:24px 18px 44px}
+    .book-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;color:#6b7280;font-weight:700}
+    .chapter-no{font-size:18px}.chapter-title{font-size:20px}
+    .spread{display:grid;grid-template-columns:1.02fr .98fr;gap:18px}
+    .sheet{background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 24px rgba(30,41,59,.08);min-height:780px}
+    .left{padding:0}.right{padding:18px 18px 22px}
+    .intro{display:grid;grid-template-columns:1fr 265px;gap:16px;background:#fff4d6;border-top:3px solid #f6d365;border-bottom:3px solid #f6d365;padding:18px}
+    .intro p{font-size:14px}
+    .board{background:white;border:1px solid #c8c8c8;padding:8px}
+    .textblock{padding:18px;font-size:14px}
+    .textblock p{margin-bottom:12px}
+    .info-box{border:3px solid var(--blue);background:#f4fbfe;margin:14px 18px;padding:14px 16px;font-size:14px}
+    .info-box h3{font-size:16px;margin-bottom:8px;color:#1f5f7a}
+    .formula{display:block;text-align:center;background:white;border:1px solid #cce7f1;border-radius:3px;padding:8px;margin:8px 0;font-weight:700}
+    .example{border-left:7px solid var(--orange);margin:14px 18px;padding:0 0 0 10px;font-size:14px}
+    .example h3{color:#147ba9;font-size:16px;margin-bottom:5px}
+    .coord-wrap{overflow:auto;margin:10px 0}
+    svg{max-width:100%;height:auto}
+    .side-note{font-size:12px;color:var(--muted);border-left:3px solid #cbd5e1;padding-left:8px;margin-top:8px}
+    .tasks-title{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--blue);padding-bottom:6px;margin-bottom:12px}
+    .tasks-title h2{font-size:18px;color:#555}
+    .small-note{font-size:12px;color:var(--muted)}
+    .task{border-bottom:1px solid var(--line);padding:12px 0}
+    .task.locked{opacity:.42;pointer-events:none}
+    .task.done{background:linear-gradient(90deg,var(--ok),transparent);padding-left:8px;border-left:4px solid var(--green)}
+    .task-row{display:grid;grid-template-columns:34px 1fr;gap:8px}
+    .num{width:24px;height:24px;border-radius:50%;background:#e5e7eb;color:#555;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-top:1px}
+    .task h3{font-size:14px;margin-bottom:4px;font-weight:700}
+    .task p{font-size:14px;margin-bottom:8px}
+    .blue-band{background:#eaf7fc;border-top:3px solid var(--blue);padding:5px 8px;font-size:13px;font-weight:700;color:#0b6f99;margin:14px 0 6px}
+    .input-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}
+    label{font-weight:700;font-size:14px}
+    input,select{font:inherit;border:1.8px solid #cbd5e1;border-radius:4px;padding:5px 6px;background:white}
+    input{width:62px;text-align:center}
+    input.correct{border-color:var(--green);background:var(--ok)}
+    input.wrong{border-color:var(--red);background:var(--bad)}
+    .vec{display:inline-flex;align-items:center;gap:3px}
+    .vec::before{content:"(";font-size:19px;color:#555}.vec::after{content:")";font-size:19px;color:#555}
+    .vec-col{display:inline-grid;grid-template-columns:12px auto 12px;align-items:center;vertical-align:middle;margin:2px 6px 2px 0}
+    .vec-col::before,.vec-col::after{content:"";height:100%;min-height:54px;border-top:2px solid #555;border-bottom:2px solid #555}
+    .vec-col::before{border-left:2px solid #555}.vec-col::after{border-right:2px solid #555}
+    .vec-col .stack{display:flex;flex-direction:column;gap:4px;padding:4px 3px}
+    .vec-col input{width:54px;padding:4px 5px}
+    .vec-col.static .stack{min-width:42px;text-align:center;font-weight:700;line-height:1.35}
+    .notation{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:white;border:1px solid #cce7f1;border-radius:3px;padding:8px;margin:8px 0;font-weight:700}
+    .notation small{font-weight:400;color:var(--muted)}
+    .sep{color:#777;font-weight:700}
+    .choice{border:1.8px solid #cbd5e1;background:white;border-radius:4px;padding:5px 8px;cursor:pointer;font-weight:700}
+    .choice.selected{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-dark)}
+    .buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+    button{font:inherit;font-weight:700;border:0;border-radius:4px;padding:6px 10px;cursor:pointer}
+    .check{background:var(--blue);color:white}.check:hover{background:var(--blue-dark)}
+    .next{background:var(--green);color:white}.next:disabled{opacity:.45;cursor:not-allowed}
+    .hint-btn{background:#fff1c7;color:#8a5700;border:1px solid var(--hint-line)}
+    .feedback,.hint,.solution{display:none;margin-top:8px;padding:8px 10px;border-radius:4px;font-size:13px}
+    .feedback.visible,.hint.visible,.solution.visible{display:block}
+    .feedback.success{background:var(--ok);border:1px solid #86efac;color:#166534}
+    .feedback.error{background:var(--bad);border:1px solid #fca5a5;color:#991b1b}
+    .hint{background:var(--hint);border:1px solid var(--hint-line);color:#7c4a03}
+    .solution{background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a}
+    .progress{display:flex;gap:4px;margin:10px 0 14px}
+    .dot{height:5px;flex:1;background:#dbe4ec;border-radius:999px}.dot.active{background:var(--blue)}.dot.done{background:var(--green)}
+    .summary{display:none;margin-top:14px;border:2px solid var(--blue);background:var(--blue-soft);padding:12px;font-size:14px}
+    .summary.visible{display:block}
+    .reload-note{margin-top:14px;font-size:12px;color:var(--muted);text-align:right}
+    @media(max-width:900px){.spread{grid-template-columns:1fr}.intro{grid-template-columns:1fr}.sheet{min-height:auto}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="book-head"><span class="chapter-no">2</span><span class="chapter-title">Vektoren</span></div>
+  <div class="spread">
+    <section class="sheet left">
+      <div class="intro">
+        <div>
+          <p>Auf einem Schachbrett steht ein weißer Springer auf A2. Die schwarzen Figuren geben mögliche Zielfelder an. Beschreibt man die Verschiebung vom Startfeld zum Zielfeld, erhält man einen Vektor.</p>
+          <p style="margin-top:10px">Welche Zugmöglichkeiten sind gleich lang und zeigen in dieselbe Richtung?</p>
+        </div>
+        <div class="board">
+          <svg width="240" height="240" viewBox="0 0 240 240" aria-label="Schachbrett mit Pfeilen">
+            <defs><marker id="arrR" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#e84d5b"/></marker><marker id="arrB" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#1593c8"/></marker></defs>
+            <rect x="10" y="10" width="220" height="220" fill="#eee" stroke="#777" stroke-width="3"/>
+            <g>
+              <rect x="20" y="20" width="25" height="25" fill="#aaa"/><rect x="70" y="20" width="25" height="25" fill="#aaa"/><rect x="120" y="20" width="25" height="25" fill="#aaa"/><rect x="170" y="20" width="25" height="25" fill="#aaa"/>
+              <rect x="45" y="45" width="25" height="25" fill="#aaa"/><rect x="95" y="45" width="25" height="25" fill="#aaa"/><rect x="145" y="45" width="25" height="25" fill="#aaa"/><rect x="195" y="45" width="25" height="25" fill="#aaa"/>
+              <rect x="20" y="70" width="25" height="25" fill="#aaa"/><rect x="70" y="70" width="25" height="25" fill="#aaa"/><rect x="120" y="70" width="25" height="25" fill="#aaa"/><rect x="170" y="70" width="25" height="25" fill="#aaa"/>
+              <rect x="45" y="95" width="25" height="25" fill="#aaa"/><rect x="95" y="95" width="25" height="25" fill="#aaa"/><rect x="145" y="95" width="25" height="25" fill="#aaa"/><rect x="195" y="95" width="25" height="25" fill="#aaa"/>
+              <rect x="20" y="120" width="25" height="25" fill="#aaa"/><rect x="70" y="120" width="25" height="25" fill="#aaa"/><rect x="120" y="120" width="25" height="25" fill="#aaa"/><rect x="170" y="120" width="25" height="25" fill="#aaa"/>
+              <rect x="45" y="145" width="25" height="25" fill="#aaa"/><rect x="95" y="145" width="25" height="25" fill="#aaa"/><rect x="145" y="145" width="25" height="25" fill="#aaa"/><rect x="195" y="145" width="25" height="25" fill="#aaa"/>
+              <rect x="20" y="170" width="25" height="25" fill="#aaa"/><rect x="70" y="170" width="25" height="25" fill="#aaa"/><rect x="120" y="170" width="25" height="25" fill="#aaa"/><rect x="170" y="170" width="25" height="25" fill="#aaa"/>
+              <rect x="45" y="195" width="25" height="25" fill="#aaa"/><rect x="95" y="195" width="25" height="25" fill="#aaa"/><rect x="145" y="195" width="25" height="25" fill="#aaa"/><rect x="195" y="195" width="25" height="25" fill="#aaa"/>
+            </g>
+            <path d="M33 183 L83 133" stroke="#e84d5b" stroke-width="4" marker-end="url(#arrR)"/>
+            <path d="M132 58 L182 108" stroke="#1593c8" stroke-width="4" marker-end="url(#arrB)"/>
+            <path d="M34 184 H84 V134" stroke="#e84d5b" stroke-dasharray="4 4" fill="none"/>
+            <path d="M132 58 H182 V108" stroke="#1593c8" stroke-dasharray="4 4" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="textblock">
+        <p>Koordinaten nutzt man nicht nur zur Beschreibung von Punkten, sondern auch, um Vektoren zu definieren. Vektoren beschreiben Verschiebungen in der Ebene. Wie man Vektoren notiert und wie man sie einsetzt, wird im Folgenden erläutert.</p>
+        <p>Ein Pfeil gehört zu einem Vektor, wenn er dieselbe Richtung und dieselbe Länge besitzt. Der Startpunkt darf verschieden sein.</p>
+      </div>
+
+      <div class="info-box">
+        <h3>Vektoren und ihr Betrag</h3>
+        <p>Die Koordinaten eines Vektors <strong>AB</strong> kann man aus den Koordinaten der Punkte A(a₁|a₂|a₃) und B(b₁|b₂|b₃) bestimmen. Wir schreiben Vektoren hier als Spaltenvektoren:</p>
+        <div class="notation">
+          <span>AB =</span>
+          <span class="vec-col static"><span class="stack"><span>b₁ - a₁</span><span>b₂ - a₂</span><span>b₃ - a₃</span></span></span>
+        </div>
+        <p>Zu einem Punkt P(p₁|p₂|p₃) gehört der Ortsvektor OP. Der Betrag eines Vektors ist die Länge des Pfeils:</p>
+        <span class="formula">|v| = √(v₁² + v₂² + v₃²)</span>
+      </div>
+
+      <div class="info-box">
+        <h3>Parallelogramm-Aufgaben mit Vektoren</h3>
+        <p>Ein Viereck ist ein Parallelogramm, wenn ein Paar gegenüberliegender Seiten durch gleiche Vektoren beschrieben wird.</p>
+        <div class="notation">
+          <span>AB = DC</span>
+          <small>oder</small>
+          <span>AD = BC</span>
+        </div>
+        <p>Ist ein Punkt P, ein Punkt Q und ein Seitenvektor v gegeben, kann man ein Parallelogramm PQRS konstruieren, indem man P und Q um denselben Vektor verschiebt:</p>
+        <div class="notation">
+          <span>S = P + v</span>
+          <small>und</small>
+          <span>R = Q + v</span>
+        </div>
+        <p>Das andere Seitenpaar wird dann durch den Vektor PQ beschrieben. Den Gegenvektor erhält man, wenn man alle Vorzeichen wechselt.</p>
+      </div>
+
+      <div class="example">
+        <h3>Beispiel 1: Vektoren berechnen und einzeichnen</h3>
+        <p>Gegeben sind A(3|2|1) und B(4|4|3). Bestimme AB und den Betrag |AB|.</p>
+        <p><strong>Lösung:</strong> AB =
+          <span class="vec-col static"><span class="stack"><span>1</span><span>2</span><span>2</span></span></span>.
+          Es gilt |AB| = √(1² + 2² + 2²) = 3.</p>
+      </div>
+
+      <div class="example">
+        <h3>Beispiel 3: Vektor im Raum</h3>
+        <p>Gegeben sind P(1|2|3) und Q(4|-1|5). Dann gilt PQ = Q - P, also
+          <span class="vec-col static"><span class="stack"><span>3</span><span>-3</span><span>2</span></span></span>.
+        </p>
+      </div>
+
+      <div class="example">
+        <h3>Beispiel 2: Parallelogramm nachweisen</h3>
+        <p>Ein Viereck ABCD ist ein Parallelogramm, wenn gegenüberliegende Seiten parallel und gleich lang sind. Dazu kann man passende Vektoren vergleichen, z. B. AB und DC.</p>
+      </div>
+
+      <div class="example">
+        <h3>Beispiel 4: Punkte R und S konstruieren</h3>
+        <p>Gegeben sind P(1|2|3), Q(3|3|-2) und der Vektor v mit den Einträgen 1, -2 und 4. Soll in PQRS ein Seitenpaar durch v beschrieben werden, dann gilt:</p>
+        <p>S = P + v und R = Q + v. Also S(2|0|7) und R(4|1|2). Das andere Seitenpaar wird durch PQ beschrieben.</p>
+      </div>
+    </section>
+
+    <section class="sheet right">
+      <div class="tasks-title"><h2>Aufgaben</h2><span class="small-note">erst prüfen, dann weiter</span></div>
+      <div class="blue-band">Grundwissen</div>
+      <div class="progress" id="progress"></div>
+      <div id="tasks"></div>
+      <div class="blue-band">Test 1 mit Raumvektoren / 3D</div>
+      <div id="test"></div>
+      <div class="summary" id="summary"><strong>Fertig.</strong> Du hast die zentralen Aufgabentypen der Buchseiten bearbeitet: Vektoren veranschaulichen, Ortsvektoren angeben, Vektor AB berechnen, Betrag bestimmen, dreidimensionale Vektoren nutzen und Parallelogramm-Eigenschaften prüfen.</div>
+      <div class="reload-note">Falls noch alte Inhalte sichtbar sind: Browser neu laden.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+const grundwissen=[
+  {title:"Vektor im Raum veranschaulichen",text:"Ein Pfeil geht 3 Einheiten in x₁-Richtung, 2 Einheiten in x₂-Richtung und 1 Einheit in x₃-Richtung. Geben Sie den Vektor in Spaltenform an.",fields:[["v =",["g1x",3],["g1y",2],["g1z",1]]],hints:["Die drei Koordinaten beschreiben die Verschiebung in x₁-, x₂- und x₃-Richtung.","Alle drei Richtungen sind hier positiv.","Der Spaltenvektor enthält 3, 2 und 1."],solution:"v ist der Spaltenvektor mit den Einträgen 3, 2 und 1."},
+  {title:"Ortsvektor im Raum angeben",text:"Gegeben ist der Punkt P(-1|4|2). Geben Sie den zugehörigen Ortsvektor OP an.",fields:[["OP =",["g2x",-1],["g2y",4],["g2z",2]]],hints:["Ein Ortsvektor startet im Ursprung O(0|0|0).","Die Koordinaten des Ortsvektors sind die Koordinaten des Punktes.","Der Spaltenvektor enthält -1, 4 und 2."],solution:"OP ist der Spaltenvektor mit den Einträgen -1, 4 und 2."},
+  {title:"Koordinaten des Vektors AB bestimmen",text:"Gegeben sind A(1|0|-2) und B(3|4|1). Bestimmen Sie AB.",fields:[["AB =",["g3x",2],["g3y",4],["g3z",3]]],hints:["Rechnen Sie Zielpunkt minus Ausgangspunkt.","AB hat die Einträge 3 - 1, 4 - 0 und 1 - (-2).","AB hat die Einträge 2, 4 und 3."],solution:"AB ist der Spaltenvektor mit den Einträgen 2, 4 und 3."},
+  {title:"Betrag berechnen",text:"Berechnen Sie den Betrag des Vektors v mit den Einträgen 2, -3 und 6.",fields:[["|v| =",["g4",7]]],hints:["Nutzen Sie im Raum |v| = √(v₁² + v₂² + v₃²).","Setzen Sie ein: √(2² + (-3)² + 6²).","√(4 + 9 + 36) = √49 = 7."],solution:"|v| = √(2² + (-3)² + 6²) = 7."},
+  {title:"Gegenvektor im Raum",text:"Bestimmen Sie den Gegenvektor zu v mit den Einträgen -5, 2 und -4.",fields:[["-v =",["g5x",5],["g5y",-2],["g5z",4]]],hints:["Der Gegenvektor zeigt in die entgegengesetzte Richtung.","Wechseln Sie bei allen drei Einträgen das Vorzeichen.","Der Gegenvektor hat die Einträge 5, -2 und 4."],solution:"-v ist der Spaltenvektor mit den Einträgen 5, -2 und 4."}
+];
+const test=[
+  {title:"Vektor zwischen Punkten",text:"Gegeben sind A(2|5|-1) und B(1|-3|4). Bestimmen Sie AB und berechnen Sie seinen Betrag.",fields:[["AB =",["t1x",-1],["t1y",-8],["t1z",5]],["|AB| =",["t1b",9.49]]],hints:["AB = B - A.","Die Einträge sind 1 - 2, -3 - 5 und 4 - (-1).","|AB| = √((-1)² + (-8)² + 5²) = √90 ≈ 9,49."],solution:"AB hat die Einträge -1, -8 und 5. Der Betrag ist √90 ≈ 9,49."},
+  {title:"Zielpunkt bestimmen",text:"Der Punkt A(-2|1|3) wird mit dem Vektor v mit den Einträgen 4, -5 und 2 verschoben. Bestimmen Sie den Zielpunkt B.",fields:[["B =",["t2x",2],["t2y",-4],["t2z",5]]],hints:["Addieren Sie den Vektor zum Startpunkt A.","Rechnen Sie -2 + 4, 1 + (-5) und 3 + 2.","B hat die Koordinaten 2, -4 und 5."],solution:"B(2|-4|5)."},
+  {title:"Punkte R und S konstruieren",text:"Gegeben sind P(1|2|3), Q(3|3|-2) sowie der Vektor v mit den Einträgen 1, -2 und 4. Konstruieren Sie R und S so, dass PQRS ein Parallelogramm ist, bei dem ein Seitenpaar durch v beschrieben wird.",fields:[["S =",["t3sx",2],["t3sy",0],["t3sz",7]],["R =",["t3rx",4],["t3ry",1],["t3rz",2]]],hints:["Verschieben Sie P und Q jeweils um denselben Vektor v.","S = P + v und R = Q + v.","S hat die Koordinaten 2, 0, 7. R hat die Koordinaten 4, 1, 2."],solution:"S(2|0|7) und R(4|1|2). Denn PS und QR werden beide durch v beschrieben."},
+  {title:"Anderes Seitenpaar angeben",text:"Zu P(1|2|3), Q(3|3|-2), R(4|1|2), S(2|0|7): Geben Sie einen Vektor an, der das andere Seitenpaar beschreibt.",fields:[["PQ =",["t4px",2],["t4py",1],["t4pz",-5]]],hints:["Das andere Seitenpaar ist PQ und SR.","Berechnen Sie PQ = Q - P.","PQ hat die Einträge 2, 1 und -5."],solution:"Das andere Seitenpaar wird durch PQ beschrieben. PQ hat die Einträge 2, 1 und -5."},
+  {title:"Parallelogramm prüfen a)",text:"Prüfen Sie rechnerisch, ob ABCD ein Parallelogramm ist: A(-2|2|3), B(5|5|5), C(9|6|5), D(2|3|3). Bestimmen Sie AB und DC.",fields:[["AB =",["t5ax",7],["t5ay",3],["t5az",2]],["DC =",["t5dx",7],["t5dy",3],["t5dz",2]]],hints:["Vergleichen Sie gegenüberliegende Seiten als Vektoren.","AB = B - A und DC = C - D.","Beide Vektoren haben die Einträge 7, 3 und 2."],solution:"AB und DC haben beide die Einträge 7, 3 und 2. Also ist ABCD ein Parallelogramm."},
+  {title:"Parallelogramm prüfen b)",text:"Prüfen Sie rechnerisch, ob ABCD ein Parallelogramm ist: A(2|0|3), B(4|4|4), C(11|7|9), D(9|3|8). Bestimmen Sie AB und DC.",fields:[["AB =",["t6ax",2],["t6ay",4],["t6az",1]],["DC =",["t6dx",2],["t6dy",4],["t6dz",1]]],hints:["Nutzen Sie wieder AB = B - A und DC = C - D.","AB: 4 - 2, 4 - 0, 4 - 3. DC: 11 - 9, 7 - 3, 9 - 8.","Beide Vektoren haben die Einträge 2, 4 und 1."],solution:"AB und DC haben beide die Einträge 2, 4 und 1. Also ist ABCD ein Parallelogramm."},
+  {title:"Parallelogramm prüfen c)",text:"Prüfen Sie rechnerisch, ob ABCD ein Parallelogramm ist: A(2|-2|7), B(6|5|1), C(1|-1|1), D(8|0|8). Bestimmen Sie AB und DC.",fields:[["AB =",["t7ax",4],["t7ay",7],["t7az",-6]],["DC =",["t7dx",-7],["t7dy",-1],["t7dz",-7]]],hints:["Berechnen Sie zuerst AB und DC getrennt.","AB = B - A. DC = C - D.","Die Vektoren sind nicht gleich. Daher ist ABCD so nicht als Parallelogramm nachgewiesen."],solution:"AB hat die Einträge 4, 7 und -6. DC hat die Einträge -7, -1 und -7. Sie sind nicht gleich; ABCD ist kein Parallelogramm."},
+  {title:"Sachzusammenhang im Raum",text:"Ein Heißluftballon fährt in einer Stunde 6 km nach Osten, 8 km nach Norden und steigt 3 km nach oben. Geben Sie den Verschiebungsvektor an.",fields:[["v =",["t4x",6],["t4y",8],["t4z",3]]],hints:["Osten, Norden und Höhe sind drei Koordinaten.","Die Einträge sind 6, 8 und 3.","Der Spaltenvektor enthält 6, 8 und 3."],solution:"v ist der Spaltenvektor mit den Einträgen 6, 8 und 3."},
+  {title:"Vektor im Raum bestimmen",text:"Gegeben sind P(1|2|3) und Q(4|-1|5). Bestimmen Sie PQ.",fields:[["PQ =",["t5x",3],["t5y",-3],["t5z",2]]],hints:["Auch im Raum gilt: Zielpunkt minus Ausgangspunkt.","Die Einträge sind 4 - 1, -1 - 2 und 5 - 3.","PQ hat die Einträge 3, -3 und 2."],solution:"PQ ist der Spaltenvektor mit den Einträgen 3, -3 und 2."},
+  {title:"Betrag im Raum",text:"Berechnen Sie den Betrag des Vektors v mit den Einträgen 4, 4 und 2.",fields:[["|v| =",["t6b",6]]],hints:["Im Raum verwenden Sie drei Koordinaten.","|v| = √(4² + 4² + 2²).","√(16 + 16 + 4) = √36 = 6."],solution:"|v| = √(4² + 4² + 2²) = 6."}
+];
+const all=[...grundwissen,...test];
+const tries={};
+function makeProgress(){document.getElementById("progress").innerHTML=all.map((_,i)=>`<div class="dot ${i===0?"active":""}" id="dot${i}"></div>`).join("")}
+function renderGroup(items,offset,target){document.getElementById(target).innerHTML=items.map((task,i)=>taskHtml(task,i+offset)).join("")}
+function taskHtml(t,i){return `<article class="task ${i>0?"locked":""}" id="task${i}"><div class="task-row"><div class="num">${i+1}</div><div><h3>${t.title}</h3><p>${t.text}</p>${fieldsHtml(t.fields)}<div class="feedback" id="fb${i}"></div><div class="hint" id="hint${i}"></div><div class="solution" id="sol${i}"><strong>Lösung:</strong> ${t.solution}</div><div class="buttons"><button class="check" onclick="check(${i})">Prüfen</button><button class="hint-btn" onclick="showNextHint(${i})">Tipp</button><button class="next" id="next${i}" onclick="next(${i})" disabled>Nächste Aufgabe</button></div></div></div></article>`}
+function fieldsHtml(rows){return rows.map(row=>{
+  const items=row.slice(1);
+  const stacked=items.map(f=>`<input id="${f[0]}" inputmode="decimal">`).join("");
+  return `<div class="input-line"><label>${row[0]}</label>${items.length>1?`<span class="vec-col"><span class="stack">${stacked}</span></span>`:stacked}</div>`;
+}).join("")}
+function num(id){return Number(String(document.getElementById(id).value).replace(",","."))}
+function close(a,b){return Math.abs(a-b)<.06}
+function setFb(i,msg,type){const e=document.getElementById("fb"+i);e.textContent=msg;e.className="feedback visible "+type}
+function showHint(i,n){const e=document.getElementById("hint"+i);e.innerHTML="<strong>Tipp "+n+":</strong> "+all[i].hints[n-1];e.className="hint visible"}
+function showNextHint(i){tries[i]=Math.min((tries[i]||0)+1,3);showHint(i,tries[i])}
+function check(i){
+  const t=all[i];
+  let good=true;
+  t.fields.forEach(row=>row.slice(1).forEach(f=>{
+    const input=document.getElementById(f[0]);
+    const isGood=close(num(f[0]),f[1]);
+    input.classList.toggle("correct",isGood);
+    input.classList.toggle("wrong",!isGood);
+    if(!isGood)good=false;
+  }));
+  if(good){
+    setFb(i,"Richtig. Sie dürfen mit der nächsten Aufgabe weiterarbeiten.","success");
+    document.getElementById("task"+i).classList.add("done");
+    document.getElementById("next"+i).disabled=false;
+    return;
+  }
+  tries[i]=(tries[i]||0)+1;
+  setFb(i,tries[i]<3?"Noch nicht richtig. Nutzen Sie den eingeblendeten Tipp.":"Das war der dritte Versuch. Die Lösung wird angezeigt; danach geht es weiter.","error");
+  showHint(i,Math.min(tries[i],3));
+  if(tries[i]>=3){document.getElementById("sol"+i).classList.add("visible");document.getElementById("next"+i).disabled=false}
+}
+function next(i){
+  document.getElementById("task"+i).classList.add("done");
+  document.getElementById("dot"+i).className="dot done";
+  const n=document.getElementById("task"+(i+1));
+  if(n){n.classList.remove("locked");document.getElementById("dot"+(i+1)).className="dot active";setTimeout(()=>n.scrollIntoView({behavior:"smooth",block:"center"}),120)}
+  else{document.getElementById("summary").classList.add("visible");setTimeout(()=>document.getElementById("summary").scrollIntoView({behavior:"smooth",block:"center"}),120)}
+}
+makeProgress();
+renderGroup(grundwissen,0,"tasks");
+renderGroup(test,grundwissen.length,"test");
+</script>
+</body>
+</html>
